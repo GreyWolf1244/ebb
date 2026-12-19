@@ -9,3 +9,5 @@ keystore.properties
 .idea/
 *.iml
 captures/
+__pycache__/
+build.log
