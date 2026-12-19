@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -73,7 +74,7 @@ fun AppDetailScreen(
         var menu by remember { mutableStateOf(false) }
         TopBar(onBack) {
             Box {
-                IconCircleButton(EbbIcons.Gear, { menu = true }, tint = Ebb.Sub, desc = "More")
+                IconCircleButton(EbbIcons.More, { menu = true }, tint = Ebb.Sub, desc = "More")
                 DropdownMenu(menu, { menu = false }, containerColor = Ebb.Card) {
                     DropdownMenuItem({ Text("Change category", style = T.body) }, { menu = false; onCategory() })
                     DropdownMenuItem({ Text("Don't track this app", style = T.body) }, { menu = false; onIgnore() })
@@ -183,7 +184,7 @@ fun FocusSessionScreen(state: FocusState, paused: List<FocusAppUi>, now: Long, o
     val frac by animateFloatAsState(left.toFloat() / total, Motion.spring(Spring.StiffnessLow, 1f), label = "focus")
     Box(
         Modifier.fillMaxSize().background(Ebb.Bg)
-            .background(Brush.radialGradient(listOf(Color(0xFF1E2550), Color(0x00000000)), Offset(540f, 900f), 900f))
+            .drawBehind { drawRect(Brush.radialGradient(listOf(Color(0xFF1E2550), Color(0x00000000)), Offset(size.width / 2, size.height * 0.42f), size.width * 0.95f)) }
     ) {
         IconCircleButton(EbbIcons.Close, onClose, Modifier.padding(12.dp).align(Alignment.TopStart), tint = Ebb.Sub, desc = "Hide")
         Column(Modifier.fillMaxSize().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {

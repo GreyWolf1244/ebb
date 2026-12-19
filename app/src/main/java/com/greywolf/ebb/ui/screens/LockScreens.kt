@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -35,7 +36,7 @@ const val EMERGENCY_PHRASE = "I really need this right now"
 private fun LockFrame(glow: Color, content: @Composable ColumnScope.() -> Unit) {
     Box(
         Modifier.fillMaxSize().background(Ebb.Bg)
-            .background(Brush.radialGradient(listOf(glow.copy(alpha = 0.32f), Color.Transparent), Offset(540f, 1000f), 950f))
+            .drawBehind { drawRect(Brush.radialGradient(listOf(glow.copy(alpha = 0.32f), Color.Transparent), Offset(size.width / 2, size.height * 0.45f), size.width * 0.95f)) }
             .systemBarsPadding()
     ) {
         Column(Modifier.fillMaxSize().padding(horizontal = 28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center, content = content)

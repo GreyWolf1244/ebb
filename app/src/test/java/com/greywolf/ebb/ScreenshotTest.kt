@@ -123,12 +123,16 @@ class ScreenshotTest {
     }
 
     @Test fun hardLock() = shot("10_hard_lock") {
-        HardLock("com.instagram.android", "Instagram", Decision.Locked(3, 1766149200000, Emergency.NONE, 0, true, 1766124000000, "limit"), 0, {}, {})
+        HardLock("com.instagram.android", "Instagram", Decision.Locked(3, java.time.LocalDate.now().plusDays(1).atTime(7, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(), Emergency.NONE, 0, true, java.time.LocalDate.of(2026, 12, 19).atTime(9, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(), "limit"), 0, {}, {})
     }
 
     @Test fun focus() = shot("11_focus") {
         FocusSessionScreen(FocusState(true, 0, 45 * M, "Autonomous code, block 2", canEnd = true),
             listOf(FocusAppUi("com.google.android.youtube", "YouTube"), FocusAppUi("com.discord", "Discord"), FocusAppUi("com.instagram.android", "Instagram"), FocusAppUi("com.snapchat.android", "Snapchat")),
             (45 * M) - (17 * M + 4_000), {}, {}, {})
+    }
+
+    @Test fun settings() = shot("12_settings") {
+        SettingsScreen(com.greywolf.ebb.data.Settings(onboarded = true, displayName = "Daniel"), PermState(usage = true, notifications = true, overlay = true, accessibility = false), {}, {}, {}, {}, {}, {}, {}, {})
     }
 }

@@ -1,3 +1,5 @@
 -keep class com.greywolf.ebb.data.** { *; }
 -keep class com.greywolf.ebb.service.** { *; }
 -dontwarn org.jetbrains.annotations.**
+-keep class com.greywolf.ebb.core.** { *; }
+-keepclassmembers enum com.greywolf.ebb.** { *; }

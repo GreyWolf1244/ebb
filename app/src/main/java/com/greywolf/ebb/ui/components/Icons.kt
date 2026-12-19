@@ -48,5 +48,6 @@ object EbbIcons {
     val Layers = icon("layers", 2f, "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5")
     val Hand = icon("hand", 2f, "M7 11V6a1.5 1.5 0 0 1 3 0v4M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V11M16 11V8a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L4 14.5a1.5 1.5 0 0 1 2.5-1.6L7 14")
     val Edit = icon("edit", 2f, "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4")
+    val More = icon("more", 0f, filled = listOf("M10.5 5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0z", "M10.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0z", "M10.5 19a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0z"))
     val Trash = icon("trash", 2f, "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13")
 }

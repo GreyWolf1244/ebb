@@ -291,7 +291,7 @@ fun LimitsScreen(
             ui.timers.forEach { t ->
                 val frac = (t.usedMs / 60_000f / t.limitMin).coerceIn(0f, 1f)
                 AppRow(t.pkg, t.label, Fmt.dur(t.usedMs), onClick = { onApp(t.pkg) }, progress = frac,
-                    progressColor = timerColor(frac), valueSuffix = Fmt.minutes(t.limitMin), modifier = Modifier.padding(vertical = 2.dp))
+                    progressColor = timerColor(frac), valueSuffix = Fmt.dur(t.limitMin * 60_000L), modifier = Modifier.padding(vertical = 2.dp))
             }
         }
         if (ui.otherLocks.isNotEmpty()) {
@@ -355,8 +355,8 @@ fun FocusCard(ui: LimitsUi, onMinutes: (Int) -> Unit, onCustom: () -> Unit, onSt
                 val opts = listOf(25, 45, 90)
                 val custom = ui.focusMinutes !in opts
                 opts.forEach { m -> FocusChip("${m}m", ui.focusMinutes == m, Modifier.weight(1f)) { onMinutes(m) } }
-                FocusChip(if (custom) "${ui.focusMinutes}m" else "•••", custom, Modifier.weight(0.9f)) { onCustom() }
-                PillButton("Start", onStart, kind = BtnKind.Light, height = 46.dp, fontSize = 15, modifier = Modifier.weight(1.15f))
+                FocusChip(if (custom) "${ui.focusMinutes}" else "•••", custom, Modifier.width(46.dp)) { onCustom() }
+                PillButton("Start", onStart, kind = BtnKind.Light, height = 46.dp, fontSize = 15)
             }
         }
     }
