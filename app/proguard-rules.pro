@@ -1,0 +1,3 @@
+-keep class com.greywolf.ebb.data.** { *; }
+-keep class com.greywolf.ebb.service.** { *; }
+-dontwarn org.jetbrains.annotations.**

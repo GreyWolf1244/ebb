@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Ebb</string>
+    <string name="a11y_label">Ebb faster locks</string>
+    <string name="a11y_desc">Optional. Lets Ebb notice instantly when you switch apps, so locks appear without delay. Ebb only reads which app is open, never what is on screen.</string>
+</resources>

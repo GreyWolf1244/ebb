@@ -1,0 +1,46 @@
+@font-face{font-family:Inter;src:url(/workspace/work/dictation-app/fonts/inter/InterVariable.ttf);font-weight:100 900;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;background:#05060a;color:#E9ECF5;-webkit-font-smoothing:antialiased}
+.frame{display:flex;gap:56px;padding:60px 70px 70px;background:radial-gradient(70% 60% at 20% 0%,#16243a 0%,transparent 60%),radial-gradient(60% 60% at 90% 100%,#1c1636 0%,transparent 60%),#07090e;flex-wrap:wrap;width:1400px}
+.title{width:100%;margin-bottom:-14px}
+.title h1{font-size:30px;font-weight:700;letter-spacing:-.6px}
+.title h1 span{color:#5FE3C0}
+.title p{color:#8A93A8;font-size:15px;margin-top:6px}
+.col{display:flex;flex-direction:column;gap:16px;align-items:center}
+.cap{color:#9AA3B8;font-size:14px;font-weight:600;letter-spacing:.3px}
+.phone{width:372px;height:800px;border-radius:44px;background:#0B0D13;border:9px solid #1a1d26;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px #2a2e3a;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.sb{height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:12px;font-weight:600;color:#cfd4e2;flex:none}
+.sb .cam{width:10px;height:10px;border-radius:50%;background:#000;position:absolute;left:50%;top:12px;transform:translateX(-50%)}
+.body{flex:1;padding:6px 18px 0;overflow:hidden;display:flex;flex-direction:column;gap:12px}
+.hdr{display:flex;justify-content:space-between;align-items:flex-end;padding:6px 2px 2px}
+.hdr h2{font-size:27px;font-weight:700;letter-spacing:-.6px}
+.hdr .sub{font-size:13px;color:#7f879b;margin-bottom:3px}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#5FE3C0,#7C8CFF);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#0b0d13}
+.card{background:#141822;border:1px solid #1e2330;border-radius:22px;padding:16px}
+.row{display:flex;align-items:center;gap:12px}
+.sp{flex:1}
+.muted{color:#7f879b}
+.small{font-size:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;background:rgba(95,227,192,.12);color:#5FE3C0}
+.chip.warn{background:rgba(255,140,107,.13);color:#FF9E80}
+.chip.ind{background:rgba(124,140,255,.14);color:#A3AFFF}
+.btn{display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:650;padding:10px 16px;border-radius:999px;background:#5FE3C0;color:#06231b}
+.btn.ghost{background:#1d2230;color:#cfd4e2}
+.ic{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;flex:none}
+.bar{height:6px;border-radius:4px;background:#202533;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px}
+.nav{flex:none;height:76px;background:#0f121a;border-top:1px solid #1b1f2b;display:flex;justify-content:space-around;align-items:center;padding-bottom:8px}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;font-weight:600;color:#6b7387}
+.nav div b{width:58px;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.nav div.on{color:#E9ECF5}.nav div.on b{background:rgba(95,227,192,.16)}
+.nav svg{width:20px;height:20px}
+.big{font-size:40px;font-weight:750;letter-spacing:-1.5px}
+.stat{flex:1;background:#141822;border:1px solid #1e2330;border-radius:18px;padding:12px}
+.stat .v{font-size:20px;font-weight:700;letter-spacing:-.4px}
+.stat .l{font-size:11px;color:#7f879b;margin-top:2px}
+.sec{font-size:13px;font-weight:650;color:#9aa3b8;padding:2px 2px 0;display:flex;justify-content:space-between}
+.sec a{color:#5FE3C0;font-weight:600}
+.tog{width:40px;height:24px;border-radius:999px;background:#5FE3C0;position:relative;flex:none}
+.tog::after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#06231b}
+.tog.off{background:#2a3040}.tog.off::after{left:3px;right:auto;background:#7f879b}
+.gesture{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:110px;height:4px;border-radius:3px;background:#4a5064}
