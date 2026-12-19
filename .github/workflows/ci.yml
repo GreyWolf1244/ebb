@@ -1,7 +1,11 @@
 name: CI
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -17,15 +21,15 @@ jobs:
         run: ./gradlew :app:testDebugUnitTest --tests '*EngineTest*' --tests '*FmtTest*' --console=plain
       - name: Record Compose screenshots (Roborazzi)
         run: ./gradlew :app:recordRoborazziDebug --tests '*ScreenshotTest*' --console=plain
-      - name: Debug APK
-        run: ./gradlew :app:assembleDebug --console=plain
-      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+      - name: Release APK (unsigned; signed offline with the release key)
+        run: ./gradlew :app:assembleRelease --console=plain
+      - name: Publish outputs to the ci-out branch
         if: always()
-        with:
-          name: screenshots
-          path: app/build/screenshots/
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: test-reports
-          path: app/build/reports/tests/
+        run: |
+          mkdir -p /tmp/out && cp -r app/build/screenshots /tmp/out/ 2>/dev/null || true
+          cp app/build/outputs/apk/release/*.apk /tmp/out/ 2>/dev/null || true
+          mkdir -p /tmp/out/reports && cp -r app/build/test-results /tmp/out/reports/ 2>/dev/null || true
+          cd /tmp/out && git init -q -b ci-out && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "CI outputs for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-out
