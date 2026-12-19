@@ -11,3 +11,11 @@ Phases: 1 mockups (done) -> 2 tracking + Today/Trends -> 3 Insights/Limits/Focus
 Lock styles per app: Breather (session 5m-2h, break 5s-5m, then session clock resets; break shows countdown/breathing/usage), Pause + one more minute (extra length, max uses per day per app, optional growing wait), Hard lock (until reset time; optional emergency exit or none).
 Settings philosophy: max user control, but option-heavy settings are step-by-step wizards (few settings per step, one-line explanation, progress bar, review step with tap-to-jump). Applies to lock setup, tracking setup, insights tuning, focus presets.
 Mockups: screens-3 (lock wizard), screens-4 (3 lock screens).
+
+## Status Dec 19 2026 — v1.0.0 (versionCode 1) shipped
+- Repo: https://github.com/GreyWolf1244/ebb (main). CI (GitHub Actions) runs unit tests, Roborazzi screenshots and an unsigned R8 release build, and force-pushes outputs to the `ci-out` branch.
+- The sandbox (aarch64, low RAM) can compile Kotlin but OOMs on R8 and Robolectric native graphics are x86-only, so release builds + screenshots come from CI; sign locally:
+  zipalign -p -f 4 app-release-unsigned.apk aligned.apk && apksigner sign --ks keystore/ebb-release.jks --ks-key-alias ebb ...
+- Release key: keystore/ebb-release.jks (passwords in keystore/ebb-release-passwords.txt; NOT in git). SHA-256 cert bd342d28…85f6.
+- Signed APK: release/Ebb-1.0.0.apk; Drive: https://drive.google.com/file/d/12gnAErvKrw4tzhNuFonxNhNezs2XLzaV/view
+- Not yet device-tested on the OnePlus 6T.
