@@ -48,6 +48,7 @@ sealed interface Route {
     data object PickApp : Route
     data object Focus : Route
     data object Settings : Route
+    data object Updates : Route
     data object Tracking : Route
     data object InsightTuning : Route
     data class FocusPresetEdit(val id: Long) : Route
@@ -103,6 +104,7 @@ private fun Navigator(vm: EbbViewModel) {
         when (deeplink) {
             "insights" -> { while (stack.size > 1) nav.pop(); tab = 2 }
             "settings" -> nav.push(Route.Settings)
+            "updates" -> nav.push(Route.Updates)
             "focus" -> if (vm.focus.value.active) nav.push(Route.Focus)
         }
         Deeplink.route.value = null
@@ -228,7 +230,9 @@ private fun RouteContent(
             { on -> vm.saveSettings { it.copy(enforcementOn = on) } }, { on -> vm.saveSettings { it.copy(nudgesOn = on) } },
             { on -> vm.saveSettings { it.copy(countNotifications = on) }; if (on && !perms.notifications) openPerm(ctx, Perm.NOTIFICATIONS) },
             { n -> vm.saveSettings { it.copy(displayName = n) } },
+            { push(Route.Updates) },
         )
+        Route.Updates -> UpdatesScreen(pop)
         Route.Tracking -> {
             val inst by vm.installed.collectAsStateWithLifecycle()
             val ap = vm.appPrefs.value
@@ -273,7 +277,7 @@ private fun MainTabs(vm: EbbViewModel, tab: Int, onTab: (Int) -> Unit, push: (Ro
             if (!perms.usage) {
                 Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
                     Text("Ebb needs usage access", style = T.h1)
-                    Text("It's how Ebb sees which apps you use and for how long. Nothing leaves your phone.", style = T.body, color = Ebb.Sub, modifier = Modifier.padding(vertical = 12.dp))
+                    Text("It's how Ebb sees which apps you use and for how long. Your usage data never leaves your phone.", style = T.body, color = Ebb.Sub, modifier = Modifier.padding(vertical = 12.dp))
                     PillButton("Open settings", { openPerm(ctx, Perm.USAGE) }, height = 50.dp)
                 }
             } else AnimatedContent(tab, transitionSpec = {
@@ -282,7 +286,8 @@ private fun MainTabs(vm: EbbViewModel, tab: Int, onTab: (Int) -> Unit, push: (Ro
             }, label = "tabs") { t ->
                 when (t) {
                     0 -> TodayScreen(today, insights.cards.filter { it.type != InsightType.WINS }, s.displayName.take(1).uppercase().ifEmpty { "E" },
-                        { push(Route.App(it)) }, { push(Route.AllApps) }, { vm.applyInsight(it) }, { vm.dismissInsight(it) }, { push(Route.Settings) })
+                        { push(Route.App(it)) }, { push(Route.AllApps) }, { vm.applyInsight(it) }, { vm.dismissInsight(it) }, { push(Route.Settings) },
+                        { push(Route.Updates) })
                     1 -> TrendsScreen(trends, vm::setPeriod)
                     2 -> InsightsScreen(insights, { vm.applyInsight(it) }, { vm.dismissInsight(it) }, { push(Route.InsightTuning) })
                     else -> LimitsScreen(

@@ -57,9 +57,14 @@ fun TodayScreen(
     onSuggestion: (Insight) -> Unit,
     onDismiss: (Insight) -> Unit,
     onProfile: () -> Unit,
+    onUpdates: () -> Unit = {},
 ) {
     TabColumn {
-        ScreenHeader(ui.dateLabel, "Today") { Avatar(initial, onProfile) }
+        Column {
+            ScreenHeader(ui.dateLabel, "Today") { Avatar(initial, onProfile) }
+            // 1.1: Supply Drop's "Incoming drop" card; zero height unless a new version is waiting
+            DropBanner(onUpdates)
+        }
         // Ring card
         EbbCard(Modifier.fillMaxWidth(), padding = 18.dp) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {

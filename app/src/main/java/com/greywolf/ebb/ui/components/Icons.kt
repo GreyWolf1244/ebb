@@ -49,5 +49,7 @@ object EbbIcons {
     val Hand = icon("hand", 2f, "M7 11V6a1.5 1.5 0 0 1 3 0v4M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V11M16 11V8a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L4 14.5a1.5 1.5 0 0 1 2.5-1.6L7 14")
     val Edit = icon("edit", 2f, "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4")
     val More = icon("more", 0f, filled = listOf("M10.5 5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0z", "M10.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0z", "M10.5 19a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0z"))
+    /** 1.1: Supply Drop (updates): a crate dropping in. */
+    val Drop = icon("drop", 2f, "M12 3v9M8 8.5l4 4 4-4", "M4 15.5l8 4.5 8-4.5M4 15.5V13M20 15.5V13")
     val Trash = icon("trash", 2f, "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13")
 }

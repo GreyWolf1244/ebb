@@ -76,6 +76,7 @@ fun SettingsScreen(
     onNudges: (Boolean) -> Unit,
     onCountNotifications: (Boolean) -> Unit,
     onName: (String) -> Unit = {},
+    onUpdates: () -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize().background(Ebb.Bg)) {
         TopBar(onBack, "Settings")
@@ -97,10 +98,14 @@ fun SettingsScreen(
             }
             SectionHeader("Permissions")
             EbbCard(Modifier.fillMaxWidth(), padding = 12.dp) { Perm.entries.forEach { PermRow(it, perms.has(it), onPerm) } }
+            SectionHeader("Updates")
+            EbbCard(Modifier.fillMaxWidth(), padding = 6.dp) {
+                NavRow("Updates (${com.greywolf.supplydrop.SupplyDropText.NAME})", dropSummary(rememberDropState()), EbbIcons.Drop, onUpdates)
+            }
             SectionHeader("About")
             EbbCard(Modifier.fillMaxWidth()) {
                 Text("Ebb ${BuildConfig.VERSION_NAME}", style = T.bodyStrong)
-                Text("Everything stays on this phone. No account, no internet, no ads.", style = T.small, color = Ebb.Muted, modifier = Modifier.padding(top = 3.dp))
+                Text("Your usage data stays on this phone. No account, no ads. Ebb only goes online to check for updates.", style = T.small, color = Ebb.Muted, modifier = Modifier.padding(top = 3.dp))
             }
         }
     }
@@ -124,7 +129,7 @@ private data class Intro(val title: String, val body: String)
 private val intros = listOf(
     Intro("See where your time goes", "Ebb shows your screen time, pickups and patterns. Clear numbers, no guilt."),
     Intro("Locks that fit each app", "Take a breather, buy one more minute, or lock it till morning. You choose per app."),
-    Intro("Private by design", "Everything stays on this phone. No account, no internet, nothing uploaded."),
+    Intro("Private by design", "Your usage stays on this phone. No account, nothing uploaded. Ebb only connects to check for updates."),
 )
 
 @Composable
