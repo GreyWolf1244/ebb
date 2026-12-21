@@ -11,9 +11,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
@@ -81,7 +80,9 @@ class LimitsRenderTest {
         rule.setContent {
             EbbTheme(reduceMotion = reduceMotion) {
                 val d = LocalDensity.current
-                CompositionLocalProvider(LocalDensity provides Density(d.density, fontScale)) {
+                // Inspection mode only skips real app-icon loading (PackageManager on a worker thread trips Robolectric) and the
+                // count-up / draw-in helpers; shared elements and AnimatedContent transitions stay live, as on a phone.
+                CompositionLocalProvider(LocalDensity provides Density(d.density, fontScale), LocalInspectionMode provides true) {
                     Box(Modifier.fillMaxSize().background(Ebb.Bg)) {
                         SharedTransitionLayout {
                             CompositionLocalProvider(LocalSharedScope provides this) {
@@ -100,26 +101,35 @@ class LimitsRenderTest {
         }
     }
 
-    /** Fraction-free check: a card with content has bright text pixels; the blank 1.1.0 card had none. */
-    private fun assertDrawn(tag: String) {
-        val px = rule.onNodeWithTag(tag, useUnmergedTree = true).captureToImage().toPixelMap()
-        var bright = 0
-        for (x in 0 until px.width) for (y in 0 until px.height) {
-            val c = px[x, y]
-            if (0.299f * c.red + 0.587f * c.green + 0.114f * c.blue > 0.55f) bright++
+    /**
+     * Captures the screen to [name].png, then checks every card's area in that same image: a card with content has bright
+     * text pixels; the blank 1.1.0 card had none. Reads the PNG Roborazzi wrote, so it also works with a paused clock.
+     */
+    private fun captureAndCheck(name: String, tags: List<String> = listOf("timer-1", "lock-2", "lock-3", "schedule-1")) {
+        val file = java.io.File("build/screenshots/$name.png")
+        rule.onRoot().captureRoboImage(file.path)
+        val img = javax.imageio.ImageIO.read(file)
+        val root = rule.onRoot().fetchSemanticsNode().boundsInRoot
+        val sx = img.width / root.width; val sy = img.height / root.height
+        tags.forEach { tag ->
+            val r = rule.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            var bright = 0
+            for (x in (r.left * sx).toInt().coerceAtLeast(0) until (r.right * sx).toInt().coerceAtMost(img.width))
+                for (y in (r.top * sy).toInt().coerceAtLeast(0) until (r.bottom * sy).toInt().coerceAtMost(img.height)) {
+                    val c = img.getRGB(x, y)
+                    val l = 0.299f * ((c shr 16) and 255) + 0.587f * ((c shr 8) and 255) + 0.114f * (c and 255)
+                    if (l > 140f) bright++
+                }
+            assertTrue("card '$tag' rendered blank in $name ($bright bright px in $r)", bright > 40)
         }
-        assertTrue("card '$tag' rendered blank ($bright bright px of ${px.width}x${px.height})", bright > 40)
     }
-
-    private fun assertAllCards() { listOf("timer-1", "lock-2", "lock-3", "schedule-1").forEach(::assertDrawn) }
 
     private fun settled(name: String, fontScale: Float) {
         val route = mutableStateOf(0)
         host(fontScale, reduceMotion = false, route = route)
         rule.mainClock.advanceTimeBy(3000)
         rule.waitForIdle()
-        rule.onRoot().captureRoboImage("build/screenshots/$name.png")
-        assertAllCards()
+        captureAndCheck(name)
     }
 
     @Test fun limitsSettled_1_0() = settled("20_limits_shared_fs1.0", 1.0f)
@@ -133,8 +143,7 @@ class LimitsRenderTest {
         route.value = 1; rule.mainClock.advanceTimeBy(3000)
         route.value = 0; rule.mainClock.advanceTimeBy(3000)
         rule.waitForIdle()
-        rule.onRoot().captureRoboImage("build/screenshots/22_limits_after_transition.png")
-        assertAllCards()
+        captureAndCheck("22_limits_after_transition")
     }
 
     /** Animations disabled (reduce motion: shared elements and count-ups are off): the very first frame must be complete. */
@@ -142,8 +151,7 @@ class LimitsRenderTest {
         rule.mainClock.autoAdvance = false
         host(1.0f, reduceMotion = true, route = mutableStateOf(0))
         rule.mainClock.advanceTimeByFrame()
-        rule.onRoot().captureRoboImage("build/screenshots/23_limits_no_anim_first_frame.png")
-        assertAllCards()
+        captureAndCheck("23_limits_no_anim_first_frame")
     }
 
     /** Motion on, first frame only (before any enter animation has run): cards still have their text. */
@@ -151,8 +159,7 @@ class LimitsRenderTest {
         rule.mainClock.autoAdvance = false
         host(1.0f, reduceMotion = false, route = mutableStateOf(0))
         rule.mainClock.advanceTimeByFrame()
-        rule.onRoot().captureRoboImage("build/screenshots/24_limits_motion_first_frame.png")
-        assertAllCards()
+        captureAndCheck("24_limits_motion_first_frame")
     }
 
     /** Long app names + 1.3x text: names ellipsize, "used / limit" stays on one line and never overlaps. */
@@ -166,7 +173,6 @@ class LimitsRenderTest {
         )
         host(1.3f, reduceMotion = false, route = mutableStateOf(0), u = u)
         rule.mainClock.advanceTimeBy(3000)
-        rule.onRoot().captureRoboImage("build/screenshots/25_limits_long_names_fs1.3.png")
-        assertAllCards()
+        captureAndCheck("25_limits_long_names_fs1.3")
     }
 }
