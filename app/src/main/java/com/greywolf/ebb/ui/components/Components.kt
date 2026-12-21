@@ -144,7 +144,7 @@ fun PillButton(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (leading != null) { Icon(leading, null, tint = fg, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)) }
-            Text(text, style = T.button.copy(fontSize = fontSize.sp), color = fg, maxLines = 1)
+            Text(text, style = T.button.copy(fontSize = fontSize.sp), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -282,9 +282,13 @@ fun EbbSlider(value: Float, onChange: (Float) -> Unit, modifier: Modifier = Modi
 // ---------- Small pieces ----------
 @Composable
 fun StatTile(value: String, label: String, modifier: Modifier = Modifier) {
+    // Three tiles share a row, so their text grows with the system font size only up to 1.15x (labels like
+    // "Notifications" were cut off at 1.3x); anything longer still ellipsizes.
+    val fs = LocalDensity.current.fontScale
+    val cap = if (fs > 1.15f) 1.15f / fs else 1f
     Column(modifier.clip(RoundedCornerShape(18.dp)).background(Ebb.Card).border(1.dp, Ebb.Border, RoundedCornerShape(18.dp)).padding(12.dp)) {
-        Text(value, style = T.stat, maxLines = 1)
-        Text(label, style = T.tiny, color = Ebb.Muted, modifier = Modifier.padding(top = 2.dp), maxLines = 1)
+        Text(value, style = T.stat.copy(fontSize = T.stat.fontSize * cap), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, style = T.tiny.copy(fontSize = T.tiny.fontSize * cap), color = Ebb.Muted, modifier = Modifier.padding(top = 2.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

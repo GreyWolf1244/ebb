@@ -115,6 +115,7 @@ fun TodayScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SuggestionPager(items: List<Insight>, onAction: (Insight) -> Unit, onDismiss: (Insight) -> Unit) {
     var idx by remember(items) { mutableIntStateOf(0) }
@@ -136,7 +137,8 @@ fun SuggestionPager(items: List<Insight>, onAction: (Insight) -> Unit, onDismiss
                 Spacer(Modifier.height(12.dp))
                 Text(s.title, style = T.title.copy(fontSize = 18.sp, lineHeight = 24.sp))
                 Spacer(Modifier.height(14.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                // FlowRow: at large text sizes the second button wraps instead of being cut ("Dismi").
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (s.actionLabel != null) PillButton(s.actionLabel, { onAction(s) }, fontSize = 14)
                     PillButton("Not now", { if (idx < items.lastIndex) idx++ else onDismiss(s) }, kind = BtnKind.Ghost, fontSize = 14)
                 }
@@ -242,6 +244,7 @@ fun InsightsScreen(ui: InsightsUi, onAction: (Insight) -> Unit, onDismiss: (Insi
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun InsightCard(c: Insight, onAction: (Insight) -> Unit, onDismiss: (Insight) -> Unit) {
     var visible by remember { mutableStateOf(true) }
@@ -258,7 +261,8 @@ fun InsightCard(c: Insight, onAction: (Insight) -> Unit, onDismiss: (Insight) ->
             Text(c.body, style = T.body.copy(fontSize = 15.sp, lineHeight = 22.sp), color = Ebb.Muted)
             if (c.type != InsightType.WINS) {
                 Spacer(Modifier.height(14.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                // FlowRow: at large text sizes the second button wraps instead of being cut ("Dismi").
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (c.actionLabel != null) PillButton(c.actionLabel, { acted = true; visible = false }, fontSize = 14)
                     PillButton("Dismiss", { acted = false; visible = false }, kind = BtnKind.Ghost, fontSize = 14)
                 }

@@ -108,7 +108,7 @@ class LimitsRenderTest {
     private fun captureAndCheck(name: String, tags: List<String> = listOf("timer-1", "lock-2", "lock-3", "schedule-1")) {
         val file = java.io.File("build/screenshots/$name.png")
         rule.onRoot().captureRoboImage(file.path)
-        val img = javax.imageio.ImageIO.read(file)
+        val img = requireNotNull(android.graphics.BitmapFactory.decodeFile(file.absolutePath)) { "no screenshot at $file (run via recordRoborazziDebug)" }
         val root = rule.onRoot().fetchSemanticsNode().boundsInRoot
         val sx = img.width / root.width; val sy = img.height / root.height
         tags.forEach { tag ->
@@ -116,7 +116,7 @@ class LimitsRenderTest {
             var bright = 0
             for (x in (r.left * sx).toInt().coerceAtLeast(0) until (r.right * sx).toInt().coerceAtMost(img.width))
                 for (y in (r.top * sy).toInt().coerceAtLeast(0) until (r.bottom * sy).toInt().coerceAtMost(img.height)) {
-                    val c = img.getRGB(x, y)
+                    val c = img.getPixel(x, y)
                     val l = 0.299f * ((c shr 16) and 255) + 0.587f * ((c shr 8) and 255) + 0.114f * (c and 255)
                     if (l > 140f) bright++
                 }
