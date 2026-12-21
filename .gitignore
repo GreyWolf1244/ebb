@@ -11,3 +11,4 @@ keystore.properties
 captures/
 __pycache__/
 build.log
+.kotlin/

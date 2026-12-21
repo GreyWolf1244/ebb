@@ -19,3 +19,13 @@ Mockups: screens-3 (lock wizard), screens-4 (3 lock screens).
 - Release key: keystore/ebb-release.jks (passwords in keystore/ebb-release-passwords.txt; NOT in git). SHA-256 cert bd342d28…85f6.
 - Signed APK: release/Ebb-1.0.0.apk; Drive: https://drive.google.com/file/d/12gnAErvKrw4tzhNuFonxNhNezs2XLzaV/view
 - Not yet device-tested on the OnePlus 6T.
+
+## Status Dec 21 2026 — v1.1.0 (versionCode 2): Supply Drop in-app updates
+- `supplydrop/` = copy of Daniel's Supply Drop library (source of truth: Wisp project's work/supplydrop; copy it again to pick up library fixes). Included in settings.gradle.kts.
+- SupplyDrop.init in EbbApp (BuildConfig DROP_MANIFEST_ID / DROP_SIGNER_SHA256; accents teal/indigo-light/coral; ic_stat_ebb).
+- UI: Settings > Updates (Supply Drop) row -> Route.Updates (Compose top bar + SupplyDropPanel via AndroidView); SupplyDropBanner under the Today header (0 height unless a drop is waiting). Deeplink "updates".
+- INTERNET now merged in by the library; only Supply Drop uses it. Copy changed from "no internet" to "only connects to check for updates".
+- Lock service after an update: BootReceiver already handles MY_PACKAGE_REPLACED -> EnforcerService.start (plus EbbApp.onCreate starts it).
+- Drive: folder 1ONqXm56-vULhlIqrp8ZTJyTxCoo7dksx, manifest 10Ks6DILYry1OJaCd-cVHEDjxKm1e2RKA. Publish: ./publish_update.sh release/Ebb-X.Y.Z.apk "note" ...
+- 1.1.0 APK: release/Ebb-1.1.0.apk, Drive https://drive.google.com/file/d/1GNR9Tq-aw96eBKPZ5M2Nhrrc8a4MbsP6/view (manifest points at it). Signing: no aarch64 zipalign; CI's unsigned APK is already aligned, apksigner sign directly (checked stored entries aligned).
+- 1.0 users must install 1.1.0 by hand once (1.0 has no updater). Not device-tested.
