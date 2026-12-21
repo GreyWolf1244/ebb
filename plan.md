@@ -29,3 +29,7 @@ Mockups: screens-3 (lock wizard), screens-4 (3 lock screens).
 - Drive: folder 1ONqXm56-vULhlIqrp8ZTJyTxCoo7dksx, manifest 10Ks6DILYry1OJaCd-cVHEDjxKm1e2RKA. Publish: ./publish_update.sh release/Ebb-X.Y.Z.apk "note" ...
 - 1.1.0 APK: release/Ebb-1.1.0.apk, Drive https://drive.google.com/file/d/1GNR9Tq-aw96eBKPZ5M2Nhrrc8a4MbsP6/view (manifest points at it). Signing: no aarch64 zipalign; CI's unsigned APK is already aligned, apksigner sign directly (checked stored entries aligned).
 - 1.0 users must install 1.1.0 by hand once (1.0 has no updater). Not device-tested.
+
+## Status Dec 21 2026 — v1.1.1 (versionCode 3): Limits fixes
+- Blank lock card fixed (shared-element keys were "app-<pkg>" on every row; a lock + timer on one app collided). Keys now come from appSharedKey(origin, pkg); lock rows have none. Every rule shows (LimitsGrouping). Timer row: style subtitle, single "used / limit" Text. Large text: stat tiles cap 1.15x, insight buttons wrap.
+- Published via Supply Drop; Drive https://drive.google.com/file/d/1xqietFvO1MYRD54Mcd2V4P50F2nIdt6_/view. CI "Render checks" step (LimitsRenderTest) fails the build if any Limits card renders blank.
