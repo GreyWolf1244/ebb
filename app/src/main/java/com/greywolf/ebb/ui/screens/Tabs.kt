@@ -16,6 +16,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -101,8 +102,11 @@ fun TodayScreen(
         if (ui.topApps.isNotEmpty()) {
             SectionHeader("Top apps", "See all", onSeeAll)
             EbbCard(Modifier.fillMaxWidth(), padding = 8.dp) {
-                ui.topApps.take(5).forEach { a ->
-                    AppRow(a.pkg, a.label, Fmt.dur(a.todayMs), "${a.category.label} · ${a.opens} opens", onClick = { onApp(a.pkg) })
+                ui.topApps.take(5).distinctBy { it.pkg }.forEach { a ->
+                    key(a.pkg) {
+                        AppRow(a.pkg, a.label, Fmt.dur(a.todayMs), "${a.category.label} · ${a.opens} opens", onClick = { onApp(a.pkg) },
+                            sharedKey = appSharedKey("today", a.pkg))
+                    }
                 }
             }
         } else if (!ui.loading) {
@@ -293,18 +297,26 @@ fun LimitsScreen(
         if (ui.timers.isEmpty()) {
             EbbCard(Modifier.fillMaxWidth()) { Text("No timers yet. Add one, or set a daily limit from any app's page.", style = T.body, color = Ebb.Muted) }
         } else EbbCard(Modifier.fillMaxWidth(), padding = 10.dp) {
+            val sharedTimerPkgs = HashSet<String>()
             ui.timers.forEach { t ->
-                val frac = (t.usedMs / 60_000f / t.limitMin).coerceIn(0f, 1f)
-                AppRow(t.pkg, t.label, Fmt.dur(t.usedMs), onClick = { onApp(t.pkg) }, progress = frac,
-                    progressColor = timerColor(frac), valueSuffix = Fmt.dur(t.limitMin * 60_000L), modifier = Modifier.padding(vertical = 2.dp))
+                key(t.ruleId) {
+                    val frac = (t.usedMs / 60_000f / t.limitMin.coerceAtLeast(1)).coerceIn(0f, 1f)
+                    // Only the first row for an app container-transforms into App detail; shared keys must be unique on screen.
+                    val shared = if (sharedTimerPkgs.add(t.pkg)) appSharedKey("timer", t.pkg) else null
+                    AppRow(t.pkg, t.label, Fmt.dur(t.usedMs), timerSubtitle(t), onClick = { onApp(t.pkg) }, progress = frac,
+                        progressColor = timerColor(frac), valueSuffix = Fmt.dur(t.limitMin * 60_000L), modifier = Modifier.padding(vertical = 2.dp).testTag("timer-${t.ruleId}"),
+                        sharedKey = shared)
+                }
             }
         }
         if (ui.otherLocks.isNotEmpty()) {
             SectionHeader("Locks")
             EbbCard(Modifier.fillMaxWidth(), padding = 10.dp) {
                 ui.otherLocks.forEach { l ->
-                    val what = when (l.style) { LockStyle.BREATHER -> "Breather"; LockStyle.PAUSE -> "Pause + one more minute"; LockStyle.HARD -> "Hard lock" }
-                    AppRow(l.pkg, l.label, if (l.enabled) "On" else "Off", what, onClick = { onEditRule(l.ruleId) })
+                    key(l.ruleId) {
+                        // Lock rows open lock setup, not App detail, so they take no part in shared transitions (sharedKey = null).
+                        AppRow(l.pkg, l.label, if (l.enabled) "On" else "Off", lockSubtitle(l), onClick = { onEditRule(l.ruleId) }, modifier = Modifier.testTag("lock-${l.ruleId}"), sharedKey = null)
+                    }
                 }
             }
         }
@@ -312,20 +324,29 @@ fun LimitsScreen(
         if (ui.schedules.isEmpty()) {
             EbbCard(Modifier.fillMaxWidth()) { Text("Schedules pause groups of apps at set times, like Wind down at night.", style = T.body, color = Ebb.Muted) }
         }
-        ui.schedules.forEach { s ->
-            EbbCard(Modifier.fillMaxWidth(), onClick = { onEditSchedule(s.id) }) {
+        ui.schedules.forEach { s -> key(s.id) {
+            EbbCard(Modifier.fillMaxWidth().testTag("schedule-${s.id}"), onClick = { onEditSchedule(s.id) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(if (s.icon == "moon") EbbIcons.Moon else EbbIcons.Gear, null, tint = Ebb.GhostText, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(s.name, style = T.bodyStrong.copy(fontSize = 16.sp))
+                        Text(s.name, style = T.bodyStrong.copy(fontSize = 16.sp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         Text("${Days.label(s.days).takeIf { s.days != Days.ALL }?.let { "$it · " } ?: ""}${Fmt.clock(s.fromMin)} – ${Fmt.clock(s.untilMin)}", style = T.small.copy(fontSize = 13.sp), color = Ebb.Muted)
                     }
                     EbbToggle(s.enabled, { onToggleSchedule(s.id, it) })
                 }
             }
-        }
+        } }
     }
+}
+
+fun styleLabel(s: LockStyle) = when (s) { LockStyle.BREATHER -> "Breather"; LockStyle.PAUSE -> "Pause + one more minute"; LockStyle.HARD -> "Hard lock" }
+
+private fun timerSubtitle(t: TimerUi) = (if (t.enabled) "" else "Off · ") + styleLabel(t.style)
+
+private fun lockSubtitle(l: TimerUi) = styleLabel(l.style) + when (l.whenMode) {
+    WhenMode.SCHEDULE -> " · " + (Days.label(l.days).takeIf { l.days != Days.ALL }?.let { "$it, " } ?: "") + "${Fmt.clock(l.fromMin)} – ${Fmt.clock(l.untilMin)}"
+    else -> " · always"
 }
 
 private fun timerColor(frac: Float): Color = when {

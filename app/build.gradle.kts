@@ -21,8 +21,8 @@ android {
         applicationId = "com.greywolf.ebb"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.1.1"
         // 1.1: Supply Drop manifest for Ebb (stable channel) on Google Drive, and the release key every drop must carry
         buildConfigField("String", "DROP_MANIFEST_ID", "\"10Ks6DILYry1OJaCd-cVHEDjxKm1e2RKA\"")
         buildConfigField("String", "DROP_SIGNER_SHA256", "\"bd342d281db22b14d58d4b9f3fb7510b5f75945ec38af32656e0d589431585f6\"")

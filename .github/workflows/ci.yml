@@ -18,7 +18,7 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - name: Unit tests (lock engine, insights rules)
-        run: ./gradlew :app:testDebugUnitTest --tests '*EngineTest*' --tests '*FmtTest*' --console=plain
+        run: ./gradlew :app:testDebugUnitTest --tests '*EngineTest*' --tests '*FmtTest*' --tests '*GroupingTest*' --console=plain
       - name: Supply Drop unit tests
         run: ./gradlew :supplydrop:testDebugUnitTest --console=plain
       - name: Record Compose screenshots (Roborazzi)
@@ -26,6 +26,8 @@ jobs:
         continue-on-error: true
       - name: Release APK (unsigned; signed offline with the release key)
         run: ./gradlew :app:assembleRelease --console=plain
+      - name: Render checks (every Limits card draws content; guards the 1.1.0 blank-card bug)
+        run: ./gradlew :app:recordRoborazziDebug --tests '*LimitsRenderTest*' --console=plain
       - name: Publish outputs to the ci-out branch
         if: always()
         run: |

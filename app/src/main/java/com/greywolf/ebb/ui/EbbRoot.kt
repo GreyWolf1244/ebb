@@ -42,7 +42,8 @@ import kotlinx.coroutines.launch
 
 sealed interface Route {
     data object Main : Route
-    data class App(val pkg: String) : Route
+    /** [origin] is the list the app was opened from (see appSharedKey); null = no container transform. */
+    data class App(val pkg: String, val origin: String? = null) : Route
     data class LockSetup(val pkg: String, val ruleId: Long) : Route
     data object AllApps : Route
     data object PickApp : Route
@@ -193,6 +194,7 @@ private fun RouteContent(
             val d = ui ?: AppDetailUi(route.pkg, vm.info.label(route.pkg), vm.info.category(route.pkg))
             AppDetailScreen(
                 d, pop,
+                sharedKey = route.origin?.let { appSharedKey(it, route.pkg) },
                 onLimit = { on, m -> vm.setDailyLimit(route.pkg, on, m) },
                 onNudge = { on, m -> vm.setNudge(route.pkg, on, m) },
                 onBundle = { vm.setBundle(route.pkg, it) },
@@ -216,7 +218,7 @@ private fun RouteContent(
                 onDelete = existing?.let { e -> { scope.launch { snack(vm.deleteRule(e)); pop() } } },
             )
         }
-        Route.AllApps -> AllAppsScreen("All apps", remember { vm.allApps() }, pop) { push(Route.App(it)) }
+        Route.AllApps -> AllAppsScreen("All apps", remember { vm.allApps() }, pop, sharedOrigin = "all") { push(Route.App(it, "all")) }
         Route.PickApp -> AllAppsScreen("Pick an app to limit", remember { vm.allApps() }, pop) { replace(Route.LockSetup(it, 0)) }
         Route.Focus -> {
             val f by vm.focus.collectAsStateWithLifecycle()
@@ -286,13 +288,13 @@ private fun MainTabs(vm: EbbViewModel, tab: Int, onTab: (Int) -> Unit, push: (Ro
             }, label = "tabs") { t ->
                 when (t) {
                     0 -> TodayScreen(today, insights.cards.filter { it.type != InsightType.WINS }, s.displayName.take(1).uppercase().ifEmpty { "E" },
-                        { push(Route.App(it)) }, { push(Route.AllApps) }, { vm.applyInsight(it) }, { vm.dismissInsight(it) }, { push(Route.Settings) },
+                        { push(Route.App(it, "today")) }, { push(Route.AllApps) }, { vm.applyInsight(it) }, { vm.dismissInsight(it) }, { push(Route.Settings) },
                         { push(Route.Updates) })
                     1 -> TrendsScreen(trends, vm::setPeriod)
                     2 -> InsightsScreen(insights, { vm.applyInsight(it) }, { vm.dismissInsight(it) }, { push(Route.InsightTuning) })
                     else -> LimitsScreen(
                         limits, vm::setFocusMinutes, { customFocus = true }, { vm.startFocus(); push(Route.Focus) }, { push(Route.Focus) },
-                        { push(Route.FocusPresetEdit(limits.preset?.id ?: 0)) }, { push(Route.PickApp) }, { push(Route.App(it)) },
+                        { push(Route.FocusPresetEdit(limits.preset?.id ?: 0)) }, { push(Route.PickApp) }, { push(Route.App(it, "timer")) },
                         { id -> vm.rules.value.firstOrNull { it.id == id }?.let { r -> push(Route.LockSetup(r.pkg, id)) } },
                         vm::toggleSchedule, { push(Route.ScheduleEdit(it)) }, { push(Route.ScheduleEdit(0)) }, { openPerm(ctx, Perm.OVERLAY) },
                     )

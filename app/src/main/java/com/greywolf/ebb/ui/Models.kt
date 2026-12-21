@@ -69,7 +69,10 @@ data class AppDetailUi(
     val rules: List<LockRule> = emptyList(),
 )
 
-data class TimerUi(val pkg: String, val label: String, val usedMs: Long, val limitMin: Int, val style: LockStyle, val ruleId: Long, val enabled: Boolean)
+data class TimerUi(
+    val pkg: String, val label: String, val usedMs: Long, val limitMin: Int, val style: LockStyle, val ruleId: Long, val enabled: Boolean,
+    val whenMode: WhenMode = WhenMode.ALWAYS, val days: Int = Days.ALL, val fromMin: Int = 0, val untilMin: Int = 0,
+)
 
 data class LimitsUi(
     val preset: FocusPreset? = null,

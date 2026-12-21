@@ -69,8 +69,9 @@ fun AppDetailScreen(
     onEditRule: (Long) -> Unit,
     onCategory: () -> Unit,
     onIgnore: () -> Unit,
+    sharedKey: String? = null,
 ) {
-    Column(Modifier.fillMaxSize().sharedBounds("app-${ui.pkg}").background(Ebb.Bg)) {
+    Column(Modifier.fillMaxSize().then(if (sharedKey != null) Modifier.sharedBounds("app-$sharedKey") else Modifier).background(Ebb.Bg)) {
         var menu by remember { mutableStateOf(false) }
         TopBar(onBack) {
             Box {
@@ -86,7 +87,7 @@ fun AppDetailScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                AppIcon(ui.pkg, ui.label, size = 60.dp, corner = 18.dp, modifier = Modifier.sharedElement("icon-${ui.pkg}"))
+                AppIcon(ui.pkg, ui.label, size = 60.dp, corner = 18.dp, modifier = if (sharedKey != null) Modifier.sharedElement("icon-$sharedKey") else Modifier)
                 Spacer(Modifier.width(14.dp))
                 Column {
                     Text(ui.label, style = T.h1)
@@ -164,12 +165,12 @@ fun AppDetailScreen(
 
 // ======================= ALL APPS =======================
 @Composable
-fun AllAppsScreen(title: String, apps: List<AppUsageUi>, onBack: () -> Unit, onApp: (String) -> Unit) {
+fun AllAppsScreen(title: String, apps: List<AppUsageUi>, onBack: () -> Unit, sharedOrigin: String? = null, onApp: (String) -> Unit) {
     Column(Modifier.fillMaxSize().background(Ebb.Bg)) {
         TopBar(onBack, title)
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 14.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
             items(apps, key = { it.pkg }) { a ->
-                AppRow(a.pkg, a.label, if (a.todayMs > 0) Fmt.dur(a.todayMs) else "", "${a.category.label}${if (a.opens > 0) " · ${a.opens} opens" else ""}", onClick = { onApp(a.pkg) })
+                AppRow(a.pkg, a.label, if (a.todayMs > 0) Fmt.dur(a.todayMs) else "", "${a.category.label}${if (a.opens > 0) " · ${a.opens} opens" else ""}", onClick = { onApp(a.pkg) }, sharedKey = sharedOrigin?.let { appSharedKey(it, a.pkg) })
             }
             if (apps.isEmpty()) item { EmptyNote("No apps yet.") }
         }

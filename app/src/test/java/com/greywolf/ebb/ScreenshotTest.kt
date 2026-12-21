@@ -31,10 +31,21 @@ class ScreenshotTest {
     @get:Rule val rule = createComposeRule()
     private val M = 60_000L
 
+    /** 1.1.1: set to 1.3 by the *_fs13 tests (OnePlus users often run 1.1–1.3x text). */
+    private var fontScale = 1.0f
+
     private fun shot(name: String, content: @Composable () -> Unit) {
-        rule.setContent { EbbTheme(reduceMotion = true) { Box(Modifier.fillMaxSize().background(Ebb.Bg)) { content() } } }
+        val fs = fontScale
+        rule.setContent {
+            EbbTheme(reduceMotion = true) {
+                val d = androidx.compose.ui.platform.LocalDensity.current
+                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, fs)) {
+                    Box(Modifier.fillMaxSize().background(Ebb.Bg)) { content() }
+                }
+            }
+        }
         rule.mainClock.advanceTimeBy(2000)
-        rule.onRoot().captureRoboImage("build/screenshots/$name.png")
+        rule.onRoot().captureRoboImage("build/screenshots/${if (fs != 1.0f) "${name}_fs$fs" else name}.png")
     }
 
     private val insights = listOf(
@@ -138,4 +149,19 @@ class ScreenshotTest {
 
     // 1.1: Settings > Updates (Supply Drop panel, a classic View inside Compose). Idle state: no network in tests.
     @Test fun updates() = shot("13_updates") { UpdatesScreen {} }
+
+    // ---- 1.1.1: large-text audit (fontScale 1.3) of every screen; files end in _fs1.3 ----
+    @Test fun today_fs13() { fontScale = 1.3f; today() }
+    @Test fun trends_fs13() { fontScale = 1.3f; trends() }
+    @Test fun insights_fs13() { fontScale = 1.3f; insights() }
+    @Test fun limits_fs13() { fontScale = 1.3f; limits() }
+    @Test fun appDetail_fs13() { fontScale = 1.3f; appDetail() }
+    @Test fun lockWizard_fs13() { fontScale = 1.3f; lockWizard() }
+    @Test fun lockReview_fs13() { fontScale = 1.3f; lockReview() }
+    @Test fun breather_fs13() { fontScale = 1.3f; breather() }
+    @Test fun paused_fs13() { fontScale = 1.3f; paused() }
+    @Test fun hardLock_fs13() { fontScale = 1.3f; hardLock() }
+    @Test fun focus_fs13() { fontScale = 1.3f; focus() }
+    @Test fun settings_fs13() { fontScale = 1.3f; settings() }
+    @Test fun updates_fs13() { fontScale = 1.3f; updates() }
 }

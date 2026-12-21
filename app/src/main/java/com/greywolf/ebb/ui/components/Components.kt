@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -367,25 +368,50 @@ fun AppIcon(pkg: String, label: String, size: Dp = 36.dp, corner: Dp = 11.dp, gr
     }
 }
 
-/** A row with an app icon, its name, and a right-hand value. Container-transforms into App detail. */
+/**
+ * Shared-element key for an app row that opens App detail. [origin] names the list the row sits in ("today", "timer", "all"),
+ * so the same app shown in two lists (or twice in one) never shares a key. Duplicate keys inside one SharedTransitionLayout
+ * make Compose treat the rows as a matched pair: one of them is drawn at the other's bounds and its own slot stays blank
+ * (the 1.1.0 "blank lock card" bug).
+ */
+fun appSharedKey(origin: String, pkg: String) = "$origin:$pkg"
+
+/**
+ * A row with an app icon, its name, and a right-hand value. Container-transforms into App detail when [sharedKey] is set
+ * (see [appSharedKey]); rows that open something else (lock setup) pass null and take no part in shared transitions.
+ */
 @Composable
-fun AppRow(pkg: String, label: String, value: String, sub: String? = null, onClick: () -> Unit, modifier: Modifier = Modifier, progress: Float? = null, progressColor: Color = Ebb.Teal, valueSuffix: String? = null) {
+fun AppRow(
+    pkg: String, label: String, value: String, sub: String? = null, onClick: () -> Unit, modifier: Modifier = Modifier,
+    progress: Float? = null, progressColor: Color = Ebb.Teal, valueSuffix: String? = null, sharedKey: String? = null,
+) {
+    val rowShared = if (sharedKey != null) Modifier.sharedBounds("app-$sharedKey") else Modifier
+    val iconShared = if (sharedKey != null) Modifier.sharedElement("icon-$sharedKey") else Modifier
     Row(
-        modifier.fillMaxWidth().sharedBounds("app-$pkg").clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick)
+        modifier.fillMaxWidth().then(rowShared).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppIcon(pkg, label, modifier = Modifier.sharedElement("icon-$pkg"))
+        AppIcon(pkg, label, modifier = iconShared)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(label, style = T.bodyStrong.copy(fontSize = 15.sp), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                Text(value, style = T.bodyStrong.copy(fontSize = 14.sp), color = Ebb.Text)
-                if (valueSuffix != null) Text(" / $valueSuffix", style = T.body.copy(fontSize = 13.sp), color = Ebb.Muted)
+                if (value.isNotEmpty() || valueSuffix != null) {
+                    Spacer(Modifier.width(8.dp))
+                    // One Text for "used / limit" so the two parts can never be laid over each other.
+                    Text(
+                        androidx.compose.ui.text.buildAnnotatedString {
+                            append(value)
+                            if (valueSuffix != null) withStyle(androidx.compose.ui.text.SpanStyle(color = Ebb.Muted, fontSize = 13.sp, fontWeight = FontWeight(450))) { append(" / $valueSuffix") }
+                        },
+                        style = T.bodyStrong.copy(fontSize = 14.sp), color = Ebb.Text, maxLines = 1, softWrap = false,
+                    )
+                }
             }
-            if (sub != null) Text(sub, style = T.small, color = Ebb.Muted, modifier = Modifier.padding(top = 1.dp))
+            if (sub != null) Text(sub, style = T.small, color = Ebb.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
             if (progress != null) {
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(10.dp))
                 val p = drawInProgress(pkg)
                 Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(Ebb.Track)) {
                     Box(Modifier.fillMaxWidth((progress * p).coerceIn(0.001f, 1f)).fillMaxHeight().clip(CircleShape).background(progressColor))

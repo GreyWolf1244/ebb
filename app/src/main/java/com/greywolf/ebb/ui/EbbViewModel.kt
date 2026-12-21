@@ -72,11 +72,9 @@ class EbbViewModel(app: Application) : AndroidViewModel(app) {
         @Suppress("UNCHECKED_CAST") val inst = rest[3] as List<InstalledApp>
         val used = todayData?.apps ?: emptyMap()
         val active = rl.filter { !it.origin.startsWith("pending") }
-        val timers = active.filter { it.style == LockStyle.PAUSE || it.whenMode == WhenMode.OVER_LIMIT }.distinctBy { it.pkg to it.style }.map {
-            TimerUi(it.pkg, info.label(it.pkg), used[it.pkg]?.fgMs ?: 0, it.limitMin, it.style, it.id, it.enabled)
-        }
-        val others = active.filter { it.style != LockStyle.PAUSE && it.whenMode != WhenMode.OVER_LIMIT }.map {
-            TimerUi(it.pkg, info.label(it.pkg), used[it.pkg]?.fgMs ?: 0, it.limitMin, it.style, it.id, it.enabled)
+        val (timers, others) = LimitsGrouping.split(active) { info.label(it) }.let { (t, o) ->
+            val m: (LockRule) -> TimerUi = { TimerUi(it.pkg, info.label(it.pkg), used[it.pkg]?.fgMs ?: 0, it.limitMin, it.style, it.id, it.enabled, it.whenMode, it.days, it.fromMin, it.untilMin) }
+            t.map(m) to o.map(m)
         }
         val preset = pr.firstOrNull { it.id == s.selectedPresetId } ?: pr.firstOrNull()
         val pausedCount = preset?.let { p -> if (p.mode == "SELECTED") csv(p.pausedPkgs).size else (inst.size - csv(p.allowedPkgs).size).coerceAtLeast(0) }
