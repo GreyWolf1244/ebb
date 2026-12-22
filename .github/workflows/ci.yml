@@ -19,8 +19,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Unit tests (lock engine, insights rules)
         run: ./gradlew :app:testDebugUnitTest --tests '*EngineTest*' --tests '*FmtTest*' --tests '*GroupingTest*' --console=plain
-      - name: Supply Drop unit tests
-        run: ./gradlew :supplydrop:testDebugUnitTest --console=plain
+      - name: Uplink unit tests
+        run: ./gradlew :uplink:testDebugUnitTest --console=plain
       - name: Record Compose screenshots (Roborazzi)
         run: ./gradlew :app:recordRoborazziDebug --tests '*ScreenshotTest*' --console=plain
         continue-on-error: true
@@ -34,7 +34,7 @@ jobs:
           mkdir -p /tmp/out && cp -r app/build/screenshots /tmp/out/ 2>/dev/null || true
           cp app/build/outputs/apk/release/*.apk /tmp/out/ 2>/dev/null || true
           mkdir -p /tmp/out/reports && cp -r app/build/test-results /tmp/out/reports/ 2>/dev/null || true
-          mkdir -p /tmp/out/reports/supplydrop && cp -r supplydrop/build/test-results /tmp/out/reports/supplydrop/ 2>/dev/null || true
+          mkdir -p /tmp/out/reports/uplink && cp -r uplink/build/test-results /tmp/out/reports/uplink/ 2>/dev/null || true
           cd /tmp/out && git init -q -b ci-out && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "CI outputs for ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-out

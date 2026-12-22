@@ -63,8 +63,8 @@ fun TodayScreen(
     TabColumn {
         Column {
             ScreenHeader(ui.dateLabel, "Today") { Avatar(initial, onProfile) }
-            // 1.1: Supply Drop's "Incoming drop" card; zero height unless a new version is waiting
-            DropBanner(onUpdates)
+            // 1.1: Uplink's "Incoming transmission" card; zero height unless a new version is waiting
+            UplinkCard(onUpdates)
         }
         // Ring card
         EbbCard(Modifier.fillMaxWidth(), padding = 18.dp) {

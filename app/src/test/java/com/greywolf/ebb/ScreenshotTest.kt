@@ -147,7 +147,7 @@ class ScreenshotTest {
         SettingsScreen(com.greywolf.ebb.data.Settings(onboarded = true, displayName = "Daniel"), PermState(usage = true, notifications = true, overlay = true, accessibility = false), {}, {}, {}, {}, {}, {}, {}, {})
     }
 
-    // 1.1: Settings > Updates (Supply Drop panel, a classic View inside Compose). Idle state: no network in tests.
+    // 1.1: Settings > Updates (Uplink panel, a classic View inside Compose). Idle state: no network in tests.
     @Test fun updates() = shot("13_updates") { UpdatesScreen {} }
 
     // ---- 1.1.1: large-text audit (fontScale 1.3) of every screen; files end in _fs1.3 ----

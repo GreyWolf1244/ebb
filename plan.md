@@ -20,11 +20,11 @@ Mockups: screens-3 (lock wizard), screens-4 (3 lock screens).
 - Signed APK: release/Ebb-1.0.0.apk; Drive: https://drive.google.com/file/d/12gnAErvKrw4tzhNuFonxNhNezs2XLzaV/view
 - Not yet device-tested on the OnePlus 6T.
 
-## Status Dec 21 2026 — v1.1.0 (versionCode 2): Supply Drop in-app updates
-- `supplydrop/` = copy of Daniel's Supply Drop library (source of truth: Wisp project's work/supplydrop; copy it again to pick up library fixes). Included in settings.gradle.kts.
-- SupplyDrop.init in EbbApp (BuildConfig DROP_MANIFEST_ID / DROP_SIGNER_SHA256; accents teal/indigo-light/coral; ic_stat_ebb).
-- UI: Settings > Updates (Supply Drop) row -> Route.Updates (Compose top bar + SupplyDropPanel via AndroidView); SupplyDropBanner under the Today header (0 height unless a drop is waiting). Deeplink "updates".
-- INTERNET now merged in by the library; only Supply Drop uses it. Copy changed from "no internet" to "only connects to check for updates".
+## Status Dec 21 2026 — v1.1.0 (versionCode 2): in-app updates (shipped as "Supply Drop"; renamed Uplink in 1.1.2)
+- `uplink/` = Ebb's own copy of Daniel's updater library (forked from the Wisp copy, which still uses the old name; port library fixes by hand). Included in settings.gradle.kts as :uplink.
+- Uplink.init in EbbApp (BuildConfig UPLINK_MANIFEST_ID / UPLINK_SIGNER_SHA256; accents teal/indigo-light/coral; ic_stat_ebb).
+- UI: Settings > Updates (Uplink) row -> Route.Updates (Compose top bar + UplinkPanel via AndroidView); UplinkCard/UplinkBanner under the Today header (0 height unless an update is waiting). Deeplink "updates".
+- INTERNET now merged in by the library; only Uplink uses it. Copy changed from "no internet" to "only connects to check for updates".
 - Lock service after an update: BootReceiver already handles MY_PACKAGE_REPLACED -> EnforcerService.start (plus EbbApp.onCreate starts it).
 - Drive: folder 1ONqXm56-vULhlIqrp8ZTJyTxCoo7dksx, manifest 10Ks6DILYry1OJaCd-cVHEDjxKm1e2RKA. Publish: ./publish_update.sh release/Ebb-X.Y.Z.apk "note" ...
 - 1.1.0 APK: release/Ebb-1.1.0.apk, Drive https://drive.google.com/file/d/1GNR9Tq-aw96eBKPZ5M2Nhrrc8a4MbsP6/view (manifest points at it). Signing: no aarch64 zipalign; CI's unsigned APK is already aligned, apksigner sign directly (checked stored entries aligned).

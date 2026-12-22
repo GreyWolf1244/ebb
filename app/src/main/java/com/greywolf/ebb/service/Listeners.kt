@@ -72,8 +72,8 @@ class EbbAccessibilityService : AccessibilityService() {
 }
 
 /**
- * Restarts the lock service after a reboot and after an in-place update (MY_PACKAGE_REPLACED: a Supply Drop install,
- * or a manual one). Supply Drop's own MY_PACKAGE_REPLACED receiver runs alongside this one.
+ * Restarts the lock service after a reboot and after an in-place update (MY_PACKAGE_REPLACED: a Uplink install,
+ * or a manual one). Uplink's own MY_PACKAGE_REPLACED receiver runs alongside this one.
  */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {

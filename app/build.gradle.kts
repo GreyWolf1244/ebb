@@ -21,11 +21,11 @@ android {
         applicationId = "com.greywolf.ebb"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.1.1"
-        // 1.1: Supply Drop manifest for Ebb (stable channel) on Google Drive, and the release key every drop must carry
-        buildConfigField("String", "DROP_MANIFEST_ID", "\"10Ks6DILYry1OJaCd-cVHEDjxKm1e2RKA\"")
-        buildConfigField("String", "DROP_SIGNER_SHA256", "\"bd342d281db22b14d58d4b9f3fb7510b5f75945ec38af32656e0d589431585f6\"")
+        versionCode = 4
+        versionName = "1.1.2"
+        // 1.1: Uplink manifest for Ebb (stable channel) on Google Drive, and the release key every update must carry
+        buildConfigField("String", "UPLINK_MANIFEST_ID", "\"10Ks6DILYry1OJaCd-cVHEDjxKm1e2RKA\"")
+        buildConfigField("String", "UPLINK_SIGNER_SHA256", "\"bd342d281db22b14d58d4b9f3fb7510b5f75945ec38af32656e0d589431585f6\"")
     }
 
     signingConfigs {
@@ -77,7 +77,7 @@ android {
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 
 dependencies {
-    implementation(project(":supplydrop"))
+    implementation(project(":uplink"))
     val composeBom = platform("androidx.compose:compose-bom:2024.10.01")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")

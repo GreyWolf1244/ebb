@@ -3,4 +3,4 @@
 -dontwarn org.jetbrains.annotations.**
 -keep class com.greywolf.ebb.core.** { *; }
 -keepclassmembers enum com.greywolf.ebb.** { *; }
--keep class com.greywolf.supplydrop.** { *; }
+-keep class com.greywolf.uplink.** { *; }

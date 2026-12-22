@@ -14,54 +14,54 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.greywolf.ebb.BuildConfig
 import com.greywolf.ebb.ui.components.*
 import com.greywolf.ebb.ui.theme.*
-import com.greywolf.supplydrop.SupplyDrop
-import com.greywolf.supplydrop.SupplyDropBanner
-import com.greywolf.supplydrop.SupplyDropPanel
-import com.greywolf.supplydrop.SupplyDropState
-import com.greywolf.supplydrop.SupplyDropText
+import com.greywolf.uplink.Uplink
+import com.greywolf.uplink.UplinkBanner
+import com.greywolf.uplink.UplinkPanel
+import com.greywolf.uplink.UplinkState
+import com.greywolf.uplink.UplinkText
 
-// 1.1: Supply Drop (in-app updates). The library draws classic Views; Ebb hosts them in Compose.
+// 1.1: Uplink (in-app updates). The library draws classic Views; Ebb hosts them in Compose.
 
-/** The current Supply Drop state as Compose state (null when Supply Drop isn't set up, e.g. in previews/tests). */
+/** The current Uplink state as Compose state (null when Uplink isn't set up, e.g. in previews/tests). */
 @Composable
-fun rememberDropState(): SupplyDropState? {
-    if (!SupplyDrop.isInitialized) return null
-    var s by remember { mutableStateOf(SupplyDrop.state) }
+fun rememberUplinkState(): UplinkState? {
+    if (!Uplink.isInitialized) return null
+    var s by remember { mutableStateOf(Uplink.state) }
     DisposableEffect(Unit) {
-        val l: (SupplyDropState) -> Unit = { s = it }
-        SupplyDrop.addListener(l)
-        onDispose { SupplyDrop.removeListener(l) }
+        val l: (UplinkState) -> Unit = { s = it }
+        Uplink.addListener(l)
+        onDispose { Uplink.removeListener(l) }
     }
     return s
 }
 
 /** One line for the Settings row. */
-fun dropSummary(s: SupplyDropState?): String {
+fun uplinkSummary(s: UplinkState?): String {
     val r = s?.releaseOrNull
     return when {
         s == null -> "New versions of Ebb, no reinstalling"
-        s is SupplyDropState.Ready -> "${SupplyDropText.LANDED} · ${r?.versionName} ready to install"
-        s.hasUpdate && r != null -> SupplyDropText.newDrop(r.versionName)
-        s is SupplyDropState.UpToDate -> "Up to date · ${BuildConfig.VERSION_NAME}"
+        s is UplinkState.Ready -> "${UplinkText.RECEIVED} · ${r?.versionName} ready to install"
+        s.hasUpdate && r != null -> UplinkText.newUpdate(r.versionName)
+        s is UplinkState.UpToDate -> "Up to date · ${BuildConfig.VERSION_NAME}"
         else -> "Ebb ${BuildConfig.VERSION_NAME} · new versions, no reinstalling"
     }
 }
 
-/** Settings > Updates (Supply Drop): Ebb's dark top bar around the library's panel. */
+/** Settings > Updates (Uplink): Ebb's dark top bar around the library's panel. */
 @Composable
 fun UpdatesScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Ebb.Bg)) {
         TopBar(onBack, "Updates")
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp).padding(top = 4.dp, bottom = 28.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(SupplyDropText.SUBTITLE, style = T.small, color = Ebb.Muted, modifier = Modifier.padding(horizontal = 2.dp))
-            if (SupplyDrop.isInitialized) {
+            Text(UplinkText.SUBTITLE, style = T.small, color = Ebb.Muted, modifier = Modifier.padding(horizontal = 2.dp))
+            if (Uplink.isInitialized) {
                 AndroidView(
                     factory = { ctx ->
                         // the panel needs the Activity context (LocalContext here) for Android's install screens
                         FrameLayout(ctx).apply {
                             clipChildren = false; clipToPadding = false
-                            addView(SupplyDropPanel(ctx), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                            addView(UplinkPanel(ctx), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -76,15 +76,15 @@ fun UpdatesScreen(onBack: () -> Unit) {
     }
 }
 
-/** The "Incoming drop" card for the top of Today. Takes no space unless a drop is waiting, downloading or landed. */
+/** The "Incoming transmission" card for the top of Today. Takes no space unless an update is waiting, downloading or landed. */
 @Composable
-fun DropBanner(onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    if (!SupplyDrop.isInitialized) return
+fun UplinkCard(onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    if (!Uplink.isInitialized) return
     val open by rememberUpdatedState(onOpen)
     var shown by remember { mutableStateOf(false) }
     AndroidView(
         factory = { ctx ->
-            SupplyDropBanner(ctx) { open() }.also { b ->
+            UplinkBanner(ctx) { open() }.also { b ->
                 shown = b.visibility == android.view.View.VISIBLE
                 b.onVisibilityChanged = { shown = it }
             }

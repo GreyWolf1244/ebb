@@ -100,7 +100,7 @@ fun SettingsScreen(
             EbbCard(Modifier.fillMaxWidth(), padding = 12.dp) { Perm.entries.forEach { PermRow(it, perms.has(it), onPerm) } }
             SectionHeader("Updates")
             EbbCard(Modifier.fillMaxWidth(), padding = 6.dp) {
-                NavRow("Updates (${com.greywolf.supplydrop.SupplyDropText.NAME})", dropSummary(rememberDropState()), EbbIcons.Drop, onUpdates)
+                NavRow("Updates (${com.greywolf.uplink.UplinkText.NAME})", uplinkSummary(rememberUplinkState()), EbbIcons.Uplink, onUpdates)
             }
             SectionHeader("About")
             EbbCard(Modifier.fillMaxWidth()) {
