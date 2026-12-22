@@ -33,3 +33,8 @@ Mockups: screens-3 (lock wizard), screens-4 (3 lock screens).
 ## Status Dec 21 2026 — v1.1.1 (versionCode 3): Limits fixes
 - Blank lock card fixed (shared-element keys were "app-<pkg>" on every row; a lock + timer on one app collided). Keys now come from appSharedKey(origin, pkg); lock rows have none. Every rule shows (LimitsGrouping). Timer row: style subtitle, single "used / limit" Text. Large text: stat tiles cap 1.15x, insight buttons wrap.
 - Published via Supply Drop; Drive https://drive.google.com/file/d/1xqietFvO1MYRD54Mcd2V4P50F2nIdt6_/view. CI "Render checks" step (LimitsRenderTest) fails the build if any Limits card renders blank.
+
+## Status Dec 22 2026 — v1.1.2 (versionCode 4): updater renamed Uplink
+- Daniel renamed Supply Drop to Uplink (same rename as Wisp 1.13.0). Module `uplink/` (:uplink), package com.greywolf.uplink, Uplink* classes, BuildConfig UPLINK_MANIFEST_ID / UPLINK_SIGNER_SHA256, antenna-with-signal-arcs glyph (pulses while transmitting) instead of crate/parachute. Wording copied from Wisp's UplinkText: "Check uplink", "Incoming transmission" (Today card), "Received" (downloaded + verified), "Receiving", "Verifying the signal…", "What's new", notification "Installed over the uplink".
+- Kept unchanged on purpose: UplinkStorage.LEGACY = "supplydrop" (SharedPreferences file, cache download folder, notification channel id) and every pref key; manifest id/format; folder id; signer. Notification channel is re-registered each time so its description shows the new name.
+- Published via Uplink; Drive https://drive.google.com/file/d/1aQ6QynXubblmDmNqoM5NchWq64AGb9T2/view. CI run 51130807374 green (Uplink 13 tests, Limits render checks 6). Screenshots: screenshots/1.1.2/. Not device-tested.
