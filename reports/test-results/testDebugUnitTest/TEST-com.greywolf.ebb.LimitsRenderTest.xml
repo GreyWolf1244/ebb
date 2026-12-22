@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.greywolf.ebb.LimitsRenderTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-22T18:32:49" hostname="runnervmee2he" time="43.716">
+  <properties/>
+  <testcase name="limitsLongNamesLargeText" classname="com.greywolf.ebb.LimitsRenderTest" time="35.436"/>
+  <testcase name="limitsAnimationsDisabledFirstFrame" classname="com.greywolf.ebb.LimitsRenderTest" time="1.732"/>
+  <testcase name="limitsSettled_1_0" classname="com.greywolf.ebb.LimitsRenderTest" time="1.577"/>
+  <testcase name="limitsSettled_1_3" classname="com.greywolf.ebb.LimitsRenderTest" time="1.778"/>
+  <testcase name="limitsMotionFirstFrame" classname="com.greywolf.ebb.LimitsRenderTest" time="1.567"/>
+  <testcase name="limitsAfterRoundTrip" classname="com.greywolf.ebb.LimitsRenderTest" time="1.623"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.greywolf.uplink.UplinkTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-22T18:19:04" hostname="runnervmee2he" time="1.318">
+  <properties/>
+  <testcase name="happyPath" classname="com.greywolf.uplink.UplinkTest" time="0.305"/>
+  <testcase name="verifiesArchives" classname="com.greywolf.uplink.UplinkTest" time="0.042"/>
+  <testcase name="guardsAndFailures" classname="com.greywolf.uplink.UplinkTest" time="0.01"/>
+  <testcase name="downloadCancelsAndReportsBlockedPages" classname="com.greywolf.uplink.UplinkTest" time="0.301"/>
+  <testcase name="parsesOptionalFields" classname="com.greywolf.uplink.UplinkTest" time="0.012"/>
+  <testcase name="parsesOldDriveConfirmLinkAndBlockedPages" classname="com.greywolf.uplink.UplinkTest" time="0.014"/>
+  <testcase name="brandingLivesInOneConstant" classname="com.greywolf.uplink.UplinkTest" time="0.005"/>
+  <testcase name="parsesRealDriveInterstitial" classname="com.greywolf.uplink.UplinkTest" time="0.041"/>
+  <testcase name="downloadsThroughRedirectAndInterstitial" classname="com.greywolf.uplink.UplinkTest" time="0.533"/>
+  <testcase name="rejectsBadManifests" classname="com.greywolf.uplink.UplinkTest" time="0.012"/>
+  <testcase name="evaluatesAgainstInstalledApp" classname="com.greywolf.uplink.UplinkTest" time="0.016"/>
+  <testcase name="parsesFullManifest" classname="com.greywolf.uplink.UplinkTest" time="0.009"/>
+  <testcase name="comparesVersions" classname="com.greywolf.uplink.UplinkTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
