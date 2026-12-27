@@ -26,7 +26,7 @@ jobs:
         continue-on-error: true
       - name: Release APK (unsigned; signed offline with the release key)
         run: ./gradlew :app:assembleRelease --console=plain
-      - name: Render checks (Limits cards draw content: 1.1.0 blank-card bug; Breather skip button on screen: 1.1.2 bug)
+      - name: Render checks (Limits cards draw content, 1.1.0 blank-card bug; Breather skip button on screen, 1.1.2 bug)
         run: ./gradlew :app:recordRoborazziDebug --tests '*LimitsRenderTest*' --tests '*BreatherLockRenderTest*' --console=plain
       - name: Publish outputs to the ci-out branch
         if: always()
