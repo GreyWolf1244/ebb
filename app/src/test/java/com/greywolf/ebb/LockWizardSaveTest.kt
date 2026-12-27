@@ -9,7 +9,6 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.and
 import com.greywolf.ebb.core.*
 import com.greywolf.ebb.ui.screens.LockWizard
 import com.greywolf.ebb.ui.theme.EbbTheme
