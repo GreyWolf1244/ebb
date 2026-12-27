@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -105,7 +106,7 @@ fun EbbCard(
     Column(m.padding(padding), content = content)
 }
 
-enum class BtnKind { Primary, Ghost, Light, Amber, Indigo, Danger }
+enum class BtnKind { Primary, Ghost, Light, Amber, Indigo, Danger, Outline }
 
 @Composable
 fun PillButton(
@@ -125,6 +126,7 @@ fun PillButton(
         BtnKind.Amber -> Ebb.Amber to Color(0xFF2A1C04)
         BtnKind.Indigo -> Ebb.IndigoLight to Color(0xFF111530)
         BtnKind.Danger -> Color(0x33FF6B6B) to Color(0xFFFF9E9E)
+        BtnKind.Outline -> Color.Transparent to Ebb.Text
     }
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
@@ -136,6 +138,7 @@ fun PillButton(
             .graphicsLayer { scaleX = sc; scaleY = sc; alpha = if (enabled) 1f else 0.45f }
             .clip(CircleShape)
             .background(bg)
+            .then(if (kind == BtnKind.Outline) Modifier.border(1.5.dp, Ebb.Sub.copy(alpha = 0.55f), CircleShape) else Modifier)
             .clickable(src, androidx.compose.material3.ripple(color = fg), enabled = enabled) {
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick()
             }
@@ -228,7 +231,11 @@ fun EbbToggle(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier 
 /** Title + subtitle + toggle row used on normal pages ("simple toggles stay on normal pages"). */
 @Composable
 fun ToggleRow(title: String, sub: String?, checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    // The whole row toggles (not just the little switch), and reads as one switch to TalkBack.
+    Row(
+        modifier.fillMaxWidth().toggleable(checked, remember { MutableInteractionSource() }, null, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Column(Modifier.weight(1f)) {
             Text(title, style = T.bodyStrong.copy(fontSize = 15.sp))
             if (sub != null) Text(sub, style = T.small, color = Ebb.Muted, modifier = Modifier.padding(top = 2.dp))

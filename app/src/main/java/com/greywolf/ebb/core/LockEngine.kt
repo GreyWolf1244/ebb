@@ -99,7 +99,8 @@ object LockEngine {
     private fun breather(rule: LockRule, st: RuleState, ctx: TickCtx): Pair<RuleState, Decision> {
         var s = st
         val now = ctx.now
-        if (s.breakEndsAt > now) return s to breakDecision(rule, s)
+        // Still on a break: re-issue it with the same (ease-in adjusted) length so the progress bar and skip stay right.
+        if (s.breakEndsAt > now) return s to breakDecision(rule, s, effectiveBreakSec(rule, ctx.ruleAgeDays))
         if (s.breakEndsAt != 0L) {
             // Break is over: you're back in and the session clock resets.
             s = s.copy(breakEndsAt = 0, sessionMs = 0)
@@ -161,8 +162,12 @@ object LockEngine {
         }
     }
 
-    fun skipBreak(rule: LockRule, st: RuleState): RuleState =
-        if (rule.breakSkippable) st.copy(breakEndsAt = 0, sessionMs = 0) else st
+    /**
+     * User tapped "Skip this break". Only for a skippable Breather that is on a break: the break ends now and the
+     * session clock restarts (so the next break is a full session away, not on the next tick).
+     */
+    fun skipBreak(rule: LockRule, st: RuleState, now: Long = System.currentTimeMillis()): RuleState =
+        if (rule.style == LockStyle.BREATHER && rule.breakSkippable && st.breakEndsAt != 0L) st.copy(breakEndsAt = 0, sessionMs = 0, lastFgAt = now) else st
 
     private fun hard(rule: LockRule, st: RuleState, ctx: TickCtx): Pair<RuleState, Decision> {
         var s = st
@@ -192,5 +197,15 @@ object LockEngine {
         if (rule.style == LockStyle.HARD && rule.emergency != Emergency.NONE) st.copy(emergencyUntil = now + 15 * MIN) else st
 
     /** Of several decisions (stacked rules, focus), the strictest wins. */
-    fun strictest(decisions: List<Decision>): Decision = decisions.maxByOrNull { it.severity } ?: Decision.Allow
+    fun strictest(decisions: List<Decision>): Decision {
+        val top = decisions.maxOfOrNull { it.severity } ?: return Decision.Allow
+        val tied = decisions.filter { it.severity == top }
+        // Two Breathers on a break at once: an unskippable break beats a skippable one, then the longer one.
+        // A skippable break only shows its skip button when no unskippable break is running for the same app.
+        val breaks = tied.filterIsInstance<Decision.Break>()
+        if (breaks.size == tied.size && breaks.size > 1) {
+            return breaks.sortedWith(compareBy<Decision.Break> { it.skippable }.thenByDescending { it.endsAt }).first()
+        }
+        return tied.first()
+    }
 }

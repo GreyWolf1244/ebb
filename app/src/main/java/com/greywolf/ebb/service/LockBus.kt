@@ -49,6 +49,13 @@ object RuleStates {
 
     @Synchronized fun get(id: Long): RuleState = map[id] ?: RuleState()
     @Synchronized fun put(id: Long, s: RuleState) { if (map[id] != s) { map[id] = s; dirty = true } }
+    /**
+     * Read-modify-write under the lock. The enforcer's tick and the lock screen's buttons both change a rule's state;
+     * a plain get/put pair let a tick that read the state just before "Skip this break" write the old break back.
+     */
+    @Synchronized fun <T> update(id: Long, f: (RuleState) -> Pair<RuleState, T>): T {
+        val (ns, out) = f(get(id)); put(id, ns); return out
+    }
     @Synchronized fun remove(id: Long) { map.remove(id); dirty = true }
 
     @Synchronized fun flush(force: Boolean = false) {

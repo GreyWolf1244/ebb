@@ -160,4 +160,63 @@ class LockEngineTest {
         val rule = LockRule(pkg = "x", enabled = false, style = LockStyle.HARD)
         assertEquals(Decision.Allow, LockEngine.tick(rule, RuleState(), ctx(1)).second)
     }
+
+    // ---- 1.1.3: "Skip this break" ----
+
+    @Test fun breather_skippableRuleIssuesSkippableBreak_andReissueKeepsIt() {
+        val rule = LockRule(id = 7, pkg = "yt", style = LockStyle.BREATHER, sessionMin = 20, breakSec = 45, breakSkippable = true)
+        val (s1, d1, t1) = run(rule, RuleState(), 0, 20 * 60)
+        assertTrue((d1 as Decision.Break).skippable)
+        // Every later tick during the break re-issues it: still skippable.
+        val (_, d2, _) = run(rule, s1, t1, 5)
+        assertTrue((d2 as Decision.Break).skippable)
+        // And an unskippable rule never offers it.
+        val (_, d3, _) = run(rule.copy(breakSkippable = false), RuleState(), 0, 20 * 60)
+        assertFalse((d3 as Decision.Break).skippable)
+    }
+
+    @Test fun breather_easeInShortBreakStillSkippable_andReissueUsesShortLength() {
+        val rule = LockRule(id = 7, pkg = "yt", sessionMin = 5, breakSec = 120, breakSkippable = true, easeIn = true)
+        var s = RuleState(); var d: Decision = Decision.Allow; var t = 0L
+        repeat(5 * 60) { t += 1000; val r = LockEngine.tick(rule, s, ctx(t, age = 0)); s = r.first; d = r.second }
+        val b = d as Decision.Break
+        assertTrue(b.skippable); assertEquals(10, b.totalSec); assertEquals(t + 10_000, b.endsAt)
+        val r2 = LockEngine.tick(rule, s, ctx(t + 3000, age = 0))
+        assertTrue((r2.second as Decision.Break).skippable)
+        assertEquals("re-issued break keeps the ease-in length", 10, (r2.second as Decision.Break).totalSec)
+    }
+
+    @Test fun breather_skipEndsBreak_andDoesNotReissueRightAway() {
+        val rule = LockRule(id = 7, pkg = "yt", sessionMin = 20, breakSec = 300, breakSkippable = true)
+        val (s1, d1, t1) = run(rule, RuleState(), 0, 20 * 60)
+        assertTrue(d1 is Decision.Break)
+        val skipped = LockEngine.skipBreak(rule, s1, t1 + 2000)
+        assertEquals(0L, skipped.breakEndsAt); assertEquals(0L, skipped.sessionMs)
+        // The lock screen is covering the app (not foreground) on the next tick: allowed, so it hands the app back.
+        val (s2, d2) = LockEngine.tick(rule, skipped, ctx(t1 + 3000, fg = false, delta = 0))
+        assertEquals(Decision.Allow, d2)
+        // Back in the app: allowed for a whole new session, then the next break comes on time.
+        val (s3, d3, t3) = run(rule, s2, t1 + 3000, 19 * 60)
+        assertEquals(Decision.Allow, d3)
+        val (_, d4, _) = run(rule, s3, t3, 61)
+        assertTrue("next break after a full session", d4 is Decision.Break)
+    }
+
+    @Test fun breather_skipIgnoredWhenNotAllowedOrNoBreak() {
+        val onBreak = RuleState(breakEndsAt = 99_000, sessionMs = 5000)
+        assertEquals(onBreak, LockEngine.skipBreak(LockRule(pkg = "x", breakSkippable = false), onBreak, 1))
+        assertEquals(onBreak, LockEngine.skipBreak(LockRule(pkg = "x", style = LockStyle.PAUSE, breakSkippable = true), onBreak, 1))
+        val noBreak = RuleState(sessionMs = 5000)
+        assertEquals("no break running: session clock untouched", noBreak, LockEngine.skipBreak(LockRule(pkg = "x", breakSkippable = true), noBreak, 1))
+    }
+
+    @Test fun stackedBreathers_unskippableWins_skippableAloneShowsSkip() {
+        val skip = Decision.Break(1, 50_000, 45, true, BreakVisual.BREATHING, 1, 20)
+        val hard = Decision.Break(2, 40_000, 30, false, BreakVisual.COUNTDOWN, 1, 30)
+        assertEquals(hard, LockEngine.strictest(listOf(skip, hard)))
+        assertEquals(hard, LockEngine.strictest(listOf(hard, skip)))
+        assertEquals(skip, LockEngine.strictest(listOf(Decision.Allow, skip, Decision.Allow)))
+        val skipLonger = skip.copy(ruleId = 3, endsAt = 90_000)
+        assertEquals(skipLonger, LockEngine.strictest(listOf(skip, skipLonger)))
+    }
 }

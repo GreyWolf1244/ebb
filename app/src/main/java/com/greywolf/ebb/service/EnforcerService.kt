@@ -182,9 +182,7 @@ class EnforcerService : Service() {
                     nextResetAt = nextOccurrence(r.resetMinute, now),
                     windowEndsAt = nextOccurrence(r.untilMin, now),
                 )
-                val (ns, d) = LockEngine.tick(r, RuleStates.get(r.id), ctx)
-                RuleStates.put(r.id, ns)
-                decisions += d
+                decisions += RuleStates.update(r.id) { st -> LockEngine.tick(r, st, ctx) }
             }
             val cat = info.category(target)
             if (cat != Category.SCHOOL) for (sc in schedules) {
@@ -234,7 +232,7 @@ class EnforcerService : Service() {
             val origId = p.origin.substringAfter(":").toLongOrNull()
             val orig = origId?.let { id -> all.firstOrNull { it.id == id } }
             if (p.origin.startsWith("pending-delete")) { orig?.let { db.control().deleteRule(it); RuleStates.remove(it.id) } }
-            else if (orig != null) db.control().upsertRule(p.copy(id = orig.id, origin = orig.origin, enabled = true, lockedUntil = 0, createdAt = orig.createdAt))
+            else if (orig != null) db.control().upsertRule(RuleEdits.applyPending(p, orig))
             db.control().deleteRule(p)
         }
     }

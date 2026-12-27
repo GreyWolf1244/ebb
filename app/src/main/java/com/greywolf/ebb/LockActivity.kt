@@ -55,7 +55,7 @@ class LockActivity : ComponentActivity() {
                 Box(Modifier.fillMaxSize().background(Ebb.Bg)) {
                     if (r != null) AnimatedContent(r.decision::class, transitionSpec = { (fadeIn() + scaleIn(initialScale = 0.96f)) togetherWith fadeOut() }, label = "lock") { _ ->
                         when (val d = r.decision) {
-                            is Decision.Break -> BreatherLock(r.pkg, r.label, d, now, r.usageTodayMs, ::goHome) { act(d.ruleId) { rule, st -> LockEngine.skipBreak(rule, st) } }
+                            is Decision.Break -> BreatherLock(r.pkg, r.label, d, now, r.usageTodayMs, ::goHome) { skipBreak(r.pkg) }
                             is Decision.Paused -> PauseLock(r.pkg, r.label, d, now, resetLabel(), { act(d.ruleId) { rule, st -> LockEngine.requestExtra(rule, st, System.currentTimeMillis()) ?: st } }, ::goHome)
                             is Decision.Locked -> HardLock(r.pkg, r.label, d, now, ::goHome, { emergency(d) }, r.scheduleName)
                             is Decision.Focus -> FocusLock(r.pkg, r.label, d, now, ::goHome) { Deeplink.route.value = "focus"; startActivity(Intent(this@LockActivity, MainActivity::class.java).putExtra("route", "focus").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); finish() }
@@ -81,8 +81,20 @@ class LockActivity : ComponentActivity() {
     private fun act(ruleId: Long, f: (com.greywolf.ebb.core.LockRule, com.greywolf.ebb.core.RuleState) -> com.greywolf.ebb.core.RuleState) {
         lifecycleScope.launch {
             val rule = EbbDb.get(this@LockActivity).control().rule(ruleId) ?: return@launch
-            RuleStates.put(ruleId, f(rule, RuleStates.get(ruleId)))
-            RuleStates.flush()
+            RuleStates.update(ruleId) { st -> f(rule, st) to Unit }
+            RuleStates.flush(force = true)
+            LockBus.kick.value = System.nanoTime()
+        }
+    }
+
+    /** "Skip this break": ends every skippable Breather break running on this app (stacked rules), then hands the app back. */
+    private fun skipBreak(target: String) {
+        lifecycleScope.launch {
+            val now = System.currentTimeMillis()
+            EbbDb.get(this@LockActivity).control().rules()
+                .filter { it.pkg == target && !it.origin.startsWith("pending") }
+                .forEach { rule -> RuleStates.update(rule.id) { st -> LockEngine.skipBreak(rule, st, now) to Unit } }
+            RuleStates.flush(force = true)
             LockBus.kick.value = System.nanoTime()
         }
     }

@@ -17,8 +17,8 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - name: Unit tests (lock engine, insights rules)
-        run: ./gradlew :app:testDebugUnitTest --tests '*EngineTest*' --tests '*FmtTest*' --tests '*GroupingTest*' --console=plain
+      - name: Unit tests (lock engine, insights rules, lock wizard save, lock screen bounds)
+        run: ./gradlew :app:testDebugUnitTest --tests '*EngineTest*' --tests '*FmtTest*' --tests '*GroupingTest*' --tests '*WizardSaveTest*' --tests '*BreatherLockBoundsTest*' --console=plain
       - name: Uplink unit tests
         run: ./gradlew :uplink:testDebugUnitTest --console=plain
       - name: Record Compose screenshots (Roborazzi)
@@ -26,8 +26,8 @@ jobs:
         continue-on-error: true
       - name: Release APK (unsigned; signed offline with the release key)
         run: ./gradlew :app:assembleRelease --console=plain
-      - name: Render checks (every Limits card draws content; guards the 1.1.0 blank-card bug)
-        run: ./gradlew :app:recordRoborazziDebug --tests '*LimitsRenderTest*' --console=plain
+      - name: Render checks (Limits cards draw content: 1.1.0 blank-card bug; Breather skip button on screen: 1.1.2 bug)
+        run: ./gradlew :app:recordRoborazziDebug --tests '*LimitsRenderTest*' --tests '*BreatherLockRenderTest*' --console=plain
       - name: Publish outputs to the ci-out branch
         if: always()
         run: |

@@ -337,11 +337,11 @@ class EbbViewModel(app: Application) : AndroidViewModel(app) {
     /** Returns a message to show. Rules with "changes take effect tomorrow" queue the edit. */
     suspend fun saveRule(r: LockRule): String = withContext(Dispatchers.IO) {
         val old = if (r.id != 0L) db.control().rule(r.id) else null
-        if (old != null && old.noEdit && old.enabled) {
-            db.control().upsertRule(r.copy(id = 0, origin = "pending:${old.id}", enabled = false, lockedUntil = nextDayStart()))
+        val save = RuleEdits.save(old, r, System.currentTimeMillis(), nextDayStart())
+        db.control().upsertRule(save.row)
+        if (save.queued) {
             "Saved. Changes take effect tomorrow."
         } else {
-            db.control().upsertRule(if (old == null) r.copy(createdAt = System.currentTimeMillis()) else r)
             ensureService()
             if (old == null) "Lock is on for ${info.label(r.pkg)}" else "Lock updated"
         }

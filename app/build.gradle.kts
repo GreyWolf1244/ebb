@@ -21,8 +21,8 @@ android {
         applicationId = "com.greywolf.ebb"
         minSdk = 26
         targetSdk = 34
-        versionCode = 4
-        versionName = "1.1.2"
+        versionCode = 5
+        versionName = "1.1.3"
         // 1.1: Uplink manifest for Ebb (stable channel) on Google Drive, and the release key every update must carry
         buildConfigField("String", "UPLINK_MANIFEST_ID", "\"10Ks6DILYry1OJaCd-cVHEDjxKm1e2RKA\"")
         buildConfigField("String", "UPLINK_SIGNER_SHA256", "\"bd342d281db22b14d58d4b9f3fb7510b5f75945ec38af32656e0d589431585f6\"")
